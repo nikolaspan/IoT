@@ -2,89 +2,82 @@
 #include <SPI.h>
 #include <WiFiNINA.h>
 
-#define TS_ENABLE_SSL
-#include <ThingSpeak.h>
+// ====================================
+// WIFI SETTINGS
+// ====================================
 
-// ======================================
-// 1. WIFI CONFIGURATION
-// ======================================
+const char WIFI_SSID[] = "nameWIfi";
+const char WIFI_PASSWORD[] = "code1234";
 
-const char WIFI_SSID[] = "YOUR_WIFI_NAME";
-const char WIFI_PASSWORD[] = "YOUR_WIFI_PASSWORD";
+// ====================================
+// THINGSPEAK SETTINGS
+// ====================================
 
-// ======================================
-// 2. THINGSPEAK CONFIGURATION
-// ======================================
+const char WRITE_API_KEY[] = "key1234";
 
-const unsigned long CHANNEL_ID = 1234567UL;
-const char WRITE_API_KEY[] = "YOUR_WRITE_API_KEY";
+const char SERVER[] = "api.thingspeak.com";
+const int HTTPS_PORT = 443;
 
 WiFiSSLClient client;
 
-// ======================================
-// 3. LED PINS
-// ======================================
+// ====================================
+// LED PINS
+// ====================================
 
 const int RED_LED = 10;
-const int YELLOW_LED = 12;
-const int GREEN_LED = 11;
+const int YELLOW_LED = 11;
+const int GREEN_LED = 12;
 
-// ThingSpeak Field 4:
-// RED = 1, YELLOW = 2, GREEN = 3
+// Sequence: RED -> GREEN -> YELLOW
 
 const int ledPins[3] = {
-  RED_LED,
-  YELLOW_LED,
-  GREEN_LED
+  RED_LED, GREEN_LED, YELLOW_LED
 };
 
-const int fieldValues[3] = {1, 2, 3};
+// ThingSpeak Field 4
+// RED = 1
+// YELLOW = 2
+// GREEN = 3
+
+const int fieldValues[3] = {1, 3, 2};
 
 const char* colorNames[3] = {
-  "RED",
-  "YELLOW",
-  "GREEN"
+  "RED", "GREEN", "YELLOW"
 };
 
-// ======================================
-// 4. LIGHT DURATIONS
-// ======================================
-
+// Durations in milliseconds
 const unsigned long durations[3] = {
-  30000UL,  // RED: 30 seconds
-  20000UL,  // YELLOW: 20 seconds
-  30000UL   // GREEN: 30 seconds
+  30000UL,  // RED
+  30000UL,  // GREEN
+  20000UL   // YELLOW
 };
+// ====================================
+// VARIABLES
+// ====================================
 
-// ======================================
-// 5. STATE VARIABLES
-// ======================================
-
-int currentState = 0; // Start RED
+int currentState = 0;
 
 unsigned long stateStart = 0;
 unsigned long lastWiFiAttempt = 0;
 unsigned long lastUploadAttempt = 0;
 
-const unsigned long WIFI_RETRY = 15000UL;
-const unsigned long UPLOAD_INTERVAL = 20000UL;
-
 bool wifiAttempted = false;
 bool uploadAttempted = false;
 bool pendingUpload = true;
 
-// ======================================
-// 6. ACTIVATE CURRENT LIGHT
-// ======================================
+const unsigned long WIFI_RETRY = 15000UL;
+const unsigned long UPLOAD_INTERVAL = 20000UL;
+
+// ====================================
+// TURN ON CURRENT LIGHT
+// ====================================
 
 void activateLight() {
 
-  // Turn off all LEDs
   digitalWrite(RED_LED, LOW);
   digitalWrite(YELLOW_LED, LOW);
   digitalWrite(GREEN_LED, LOW);
 
-  // Turn on current LED
   digitalWrite(ledPins[currentState], HIGH);
 
   Serial.print("LIGHT: ");
@@ -94,16 +87,15 @@ void activateLight() {
   Serial.print(fieldValues[currentState]);
 
   Serial.print(" | Duration: ");
-  Serial.print(durations[currentState] / 1000UL);
+  Serial.print(durations[currentState] / 1000);
   Serial.println(" seconds");
 
-  // Mark new state for ThingSpeak
   pendingUpload = true;
 }
 
-// ======================================
-// 7. CONTINUOUS TRAFFIC LIGHT
-// ======================================
+// ====================================
+// UPDATE TRAFFIC LIGHT
+// ====================================
 
 void updateTrafficLight() {
 
@@ -111,18 +103,16 @@ void updateTrafficLight() {
 
   if (now - stateStart >= durations[currentState]) {
 
-    // RED -> YELLOW -> GREEN -> RED
     currentState = (currentState + 1) % 3;
-
     stateStart = now;
 
     activateLight();
   }
 }
 
-// ======================================
-// 8. WIFI CONNECTION
-// ======================================
+// ====================================
+// CONNECT TO WIFI
+// ====================================
 
 void checkWiFi() {
 
@@ -143,18 +133,120 @@ void checkWiFi() {
     WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
 
     if (WiFi.status() == WL_CONNECTED) {
+
       Serial.println("WiFi CONNECTED!");
+
       Serial.print("IP Address: ");
       Serial.println(WiFi.localIP());
-    } else {
-      Serial.println("WiFi connection failed.");
     }
   }
 }
 
-// ======================================
-// 9. SEND STATE TO THINGSPEAK
-// ======================================
+// ====================================
+// SEND DATA USING HTTPS
+// ====================================
+
+bool sendToThingSpeak(int fieldValue) {
+
+  Serial.println("Connecting to ThingSpeak...");
+
+  client.stop();
+
+  if (!client.connect(SERVER, HTTPS_PORT)) {
+
+    Serial.println("HTTPS connection failed!");
+    return false;
+  }
+
+  client.setTimeout(3000);
+
+  // HTTPS GET request
+  client.print("GET /update?field4=");
+  client.print(fieldValue);
+  client.println(" HTTP/1.1");
+
+  client.println("Host: api.thingspeak.com");
+
+  client.print("THINGSPEAKAPIKEY: ");
+  client.println(WRITE_API_KEY);
+
+  client.println("Connection: close");
+  client.println();
+
+  // Wait for response
+  unsigned long start = millis();
+
+  while (!client.available() &&
+         millis() - start < 5000UL) {
+    delay(10);
+  }
+
+  if (!client.available()) {
+
+    Serial.println("ThingSpeak response timeout");
+    client.stop();
+    return false;
+  }
+
+  // Read HTTP status
+  String statusLine = client.readStringUntil('\n');
+  statusLine.trim();
+
+  Serial.println(statusLine);
+
+  bool httpOK = statusLine.indexOf(" 200 ") >= 0;
+
+  // Read HTTP headers
+  while (client.available() || client.connected()) {
+
+    String line = client.readStringUntil('\n');
+    line.trim();
+
+    if (line.length() == 0) {
+      break;
+    }
+  }
+
+  // Read response body
+  String response = "";
+  unsigned long lastData = millis();
+
+  while (millis() - lastData < 3000UL) {
+
+    while (client.available()) {
+      response += (char)client.read();
+      lastData = millis();
+    }
+
+    if (!client.connected()) {
+      break;
+    }
+
+    delay(10);
+  }
+
+  client.stop();
+
+  response.trim();
+
+  Serial.print("ThingSpeak response: ");
+  Serial.println(response);
+
+  // ThingSpeak returns an entry ID > 0
+  // when the update succeeds.
+  if (httpOK && response.toInt() > 0) {
+
+    Serial.println("ThingSpeak updated!");
+    return true;
+  }
+
+  Serial.println("ThingSpeak update failed!");
+  return false;
+}
+
+// ====================================
+// UPDATE THINGSPEAK
+// ====================================
 
 void updateThingSpeak() {
 
@@ -168,7 +260,6 @@ void updateThingSpeak() {
 
   unsigned long now = millis();
 
-  // Respect ThingSpeak rate limits
   if (uploadAttempted &&
       now - lastUploadAttempt < UPLOAD_INTERVAL) {
     return;
@@ -182,31 +273,16 @@ void updateThingSpeak() {
   Serial.print("Sending Field 4 = ");
   Serial.println(stateToSend);
 
-  int result = ThingSpeak.writeField(
-    CHANNEL_ID,
-    4,
-    stateToSend,
-    WRITE_API_KEY
-  );
+  bool success = sendToThingSpeak(stateToSend);
 
-  if (result == 200) {
-    Serial.println("ThingSpeak update successful!");
-
-    // Preserve a new state if it changed
-    // while the network request was running.
-    if (fieldValues[currentState] == stateToSend) {
-      pendingUpload = false;
-    }
-
-  } else {
-    Serial.print("ThingSpeak error: ");
-    Serial.println(result);
+  if (success) {
+    pendingUpload = false;
   }
 }
 
-// ======================================
-// 10. SETUP
-// ======================================
+// ====================================
+// SETUP
+// ====================================
 
 void setup() {
 
@@ -219,21 +295,17 @@ void setup() {
   currentState = 0;
   stateStart = millis();
 
-  ThingSpeak.begin(client);
-
   activateLight();
 
   Serial.println("Traffic Light Started!");
 }
 
-// ======================================
-// 11. MAIN LOOP
-// ======================================
+// ====================================
+// LOOP
+// ====================================
 
 void loop() {
 
-  // Update LEDs independently of
-  // the ThingSpeak upload interval.
   updateTrafficLight();
 
   checkWiFi();
