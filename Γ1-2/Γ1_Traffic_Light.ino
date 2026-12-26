@@ -1,25 +1,18 @@
 /*
-  1. Στο Terminal του Mac (zsh) τρέξε την πρώτη γραμμή και πληκτρολόγησε
-     το δικό σου Write API Key όταν ζητηθεί. Περίμενε 17 s μετά από
-     επιτυχημένη εγγραφή κόκκινου και τρέξε τη δεύτερη γραμμή.
-
+  1.
      read -rs "TS_KEY?Write API Key: "; echo
      curl -sS https://api.thingspeak.com/update -H "THINGSPEAKAPIKEY: $TS_KEY" -d 'field8=1'; echo
 
-     Περίμενε το μήνυμα G1 | HOLD YELLOW. Το D11 πρέπει να μείνει
-     σταθερά αναμμένο για όσο το Field 8 είναι 1. Έλεγξέ το για 30 s.
+    G1 | HOLD YELLOW. 
 
-  2. Στο ίδιο Terminal επανάφερε το Field 8 στο 0.
+  2.
 
      curl -sS https://api.thingspeak.com/update -H "THINGSPEAKAPIKEY: $TS_KEY" -d 'field8=0'; echo
 
      Περίμενε το μήνυμα G1 | RESUME RED και έλεγξε ότι ανάβει το D10.
-     Όταν τελειώσεις, γράψε unset TS_KEY στο Terminal.
+    unset TS_KEY .
 
-  2. Θετικός αριθμός από το curl σημαίνει επιτυχημένη εγγραφή.
-     Αν επιστρέψει 0, περίμενε τουλάχιστον 16 s και επανάλαβε το curl.
-     Το Arduino ελέγχει το Field 8 περίπου ανά 5 s. Σε σφάλμα ανάγνωσης
-     διατηρεί την τελευταία έγκυρη εντολή. Το widget μπορεί να αργήσει.
+
 */
 
 // Γ.1 | Arduino Nano RP2040 Connect | Arduino Mbed OS Nano Boards 1=κιτρινο 0=κανονικα 
