@@ -1,5 +1,6 @@
 // B.2 - Arduino Nano RP2040 Connect
 // Arduino Mbed OS Nano Boards
+//only B.2 
 // B.2: send the current lamp to our Field 4 and initialize Field 8 of the other team's channel to 0.
 #include <Arduino.h>
 #include <SPI.h>
