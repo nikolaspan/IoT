@@ -12,6 +12,25 @@
 
 Η εργασία καλύπτει τα ζητούμενα Α.1–Α.4, Β.1–Β.2 και Γ.1–Γ.2.
 
+## Ευρετήριο αρχείων κώδικα
+
+Κάθε ζητούμενο της εκφώνησης και το αρχείο που το υλοποιεί:
+
+| Ζητούμενο | Αρχείο | Περιεχόμενο |
+|---|---|---|
+| Α.1, Α.2 | Χωρίς κώδικα | Τρία Lamp Indicators στο ThingSpeak, συνδεδεμένα με το Field 4 (ενότητα 3) |
+| Α.3 | [WifiTest.ino](Α1-4/WifiTest/WifiTest.ino) | Σύνδεση στο Wi-Fi, εμφάνιση διεύθυνσης IP και ισχύος σήματος |
+| Α.4 | [A4_Lamp_WithWifi.ino](Α1-4/A4_Lamp_WithWifi/A4_Lamp_WithWifi.ino) | Κύκλος κόκκινο, πράσινο, κίτρινο και εγγραφή της κατάστασης στο Field 4 |
+| Β.1 | [B1_Traffic_Light.ino](Β1-2/B1_Traffic_Light/B1_Traffic_Light.ino) | Εγγραφή της τιμής 0 στο Field 8 του καναλιού άλλης ομάδας |
+| Β.2 | [B2_Traffic_Light.ino](Β1-2/B2_Traffic_Light/B2_Traffic_Light.ino) | Εγγραφή της τιμής 0 στο Field 8 του δικού μας καναλιού |
+| Α.1 έως Β.2 | [Traffic_Light_A1_B2.ino](Β1-2/Traffic_Light_A1_B2/Traffic_Light_A1_B2.ino) | Όλα τα παραπάνω σε έναν κώδικα, με ξεχωριστό νήμα για το δίκτυο |
+| Γ.1 | [G1_Traffic_Light.ino](Γ1-2/G1_Traffic_Light/G1_Traffic_Light.ino) | Ανάγνωση του Field 8: σταθερό πορτοκαλί στην τιμή 1, κανονικός κύκλος στην τιμή 0 |
+| Γ.2 | [G2_Traffic_Light.ino](Γ1-2/G2_Traffic_Light/G2_Traffic_Light.ino) | Λειτουργία του Γ.1 και αυτόματη ενεργοποίηση κάθε 10 λεπτά για 1 λεπτό |
+| Βοηθητικό | [Lamp_withoutWifi.ino](Α1-4/Lamp_withoutWifi/Lamp_withoutWifi.ino) | Δοκιμή του κυκλώματος χωρίς Wi-Fi: ανάβει το κόκκινο, το πράσινο και το κίτρινο LED για 30, 30 και 20 δευτερόλεπτα |
+
+Κάθε αρχείο βρίσκεται σε φάκελο με το ίδιο όνομα, όπως απαιτεί
+το Arduino IDE. Αναλυτική περιγραφή υπάρχει στις ενότητες 5 έως 7.
+
 ## 1. Υλικό και τεχνολογίες
 
 ### Hardware
@@ -92,18 +111,26 @@ RED → GREEN → YELLOW → RED
 ```text
 Arduino/
 ├── Α1-4/
-│   ├── A4_Lamp_WithWifi.ino
-│   ├── Lamp_withoutWifi.ino
-│   └── WifiTest.ino
+│   ├── A4_Lamp_WithWifi/
+│   │   └── A4_Lamp_WithWifi.ino
+│   ├── Lamp_withoutWifi/
+│   │   └── Lamp_withoutWifi.ino
+│   └── WifiTest/
+│       └── WifiTest.ino
 │
 ├── Β1-2/
-│   ├── B1_Traffic_Light.ino
-│   ├── B2_Traffic_Light.ino
-│   └── Traffic_Light_A1_B2.ino
+│   ├── B1_Traffic_Light/
+│   │   └── B1_Traffic_Light.ino
+│   ├── B2_Traffic_Light/
+│   │   └── B2_Traffic_Light.ino
+│   └── Traffic_Light_A1_B2/
+│       └── Traffic_Light_A1_B2.ino
 │
 ├── Γ1-2/
-│   ├── Γ1_Traffic_Light.ino
-│   └── Γ2_Traffic_Light.ino
+│   ├── G1_Traffic_Light/
+│   │   └── G1_Traffic_Light.ino
+│   └── G2_Traffic_Light/
+│       └── G2_Traffic_Light.ino
 │
 ├── libraries/
 ├── .gitignore
@@ -196,7 +223,7 @@ Write API Key και σχετική εξουσιοδότηση.
 Ο φάκελος περιλαμβάνει την επέκταση της εφαρμογής
 με έλεγχο της λειτουργίας από το ThingSpeak.
 
-### Γ1_Traffic_Light.ino
+### G1_Traffic_Light.ino
 
 Υλοποίηση του ζητούμενου Γ.1.
 
@@ -212,7 +239,7 @@ Write API Key και σχετική εξουσιοδότηση.
 Η λειτουργία Emergency Stop μπορεί να δοκιμαστεί
 μέσω του ThingSpeak REST API.
 
-### Γ2_Traffic_Light.ino
+### G2_Traffic_Light.ino
 
 Υλοποίηση του ζητούμενου Γ.2.
 
@@ -274,7 +301,7 @@ Write API Key και σχετική εξουσιοδότηση.
 10. Έλεγχος των δεδομένων στο ThingSpeak.
 
 Για τις τελικές λειτουργίες χρησιμοποιείται το αρχείο
-Γ2_Traffic_Light.ino.
+G2_Traffic_Light.ino.
 
 ## 11. Έλεγχοι λειτουργίας
 
@@ -306,7 +333,3 @@ repository για τυχόν διαπιστευτήρια ενσωματωμέν
 Η επικοινωνία με το ThingSpeak πραγματοποιείται
 μέσω HTTPS.
 
-
-# Iot
-# IoT
-# IoT

@@ -25,7 +25,7 @@
 // Συμπλήρωσε τοπικά τα στοιχεία του δικού σου καναλιού.
 const char WIFI_SSID[] = "";
 const char WIFI_PASSWORD[] = "";
-const unsigned long MY_CHANNEL_ID = 3551637UL;
+const unsigned long MY_CHANNEL_ID = 1234UL;
 const char MY_READ_API_KEY[] = "";
 const char MY_WRITE_API_KEY[] = "";
 const char HOST[] = "api.thingspeak.com";
